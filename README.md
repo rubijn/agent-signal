@@ -26,6 +26,8 @@ any CLI (wrap) ────┘
   file it touches.
 - **`agent-signal wrap -- <command>`** for agents without hooks: it watches the terminal bell,
   OSC 9 / OSC 777 notifications and idle output.
+- **An event log**, `agent-signal watch`: every signal is also a JSON line that any other
+  program can follow.
 - **Delivery**: first `terminal-notifier`, later a small menu bar app that lists the agents
   waiting for you and brings the right terminal back on click.
 

@@ -41,7 +41,14 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
    on click; `emit` then talks to it, with the v1 path as a fallback.
 5. **Quiet when you are there.** No notification when the terminal that sent the signal is the
    frontmost window (v1: frontmost application; v2: the exact tab or pane).
-6. **Standard tooling.** A single small executable with no runtime to install beyond what macOS
+6. **An event log anyone can follow.** Every signal `emit` receives is also appended, one JSON
+   object per line, to `events.jsonl` in the user's state directory (`$XDG_STATE_HOME` or
+   `~/.local/state`, under `agent-signal/`): time, agent, kind, project, message, source. The
+   log is the public interface of the tool, kept stable across versions. `agent-signal watch
+   [--since <time>] [--json]` prints the new events as they arrive, so that a dashboard, a
+   status bar or another agent session can show them. The log is rotated by size and holds no
+   command output.
+7. **Standard tooling.** A single small executable with no runtime to install beyond what macOS
    ships, distributed through GitHub releases and a Homebrew tap. The language is chosen in the
    first task, with that constraint.
 
@@ -56,7 +63,8 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
 
 ## Consequences
 
-Every agent gets the same signal with one small adapter. The user's agent configuration files
+Every agent gets the same signal with one small adapter, and any other program can follow the
+signals through the event log without knowing the agents. The user's agent configuration files
 are changed, which is why `install` always shows the diff. The menu bar app (v2) needs code
 signing and notarisation to install without a Gatekeeper warning; until then the CLI path is the
 supported one. The Gemini CLI and OpenCode event names must be checked against their current
@@ -72,4 +80,5 @@ versions before their adapters are written.
 - [ ] Gemini CLI adapter, hook names checked against the current version.
 - [ ] `agent-signal wrap -- <command>` (bell, OSC 9 / OSC 777, exit).
 - [ ] Quiet when the sending terminal is frontmost.
+- [ ] Event log `events.jsonl` and `agent-signal watch`.
 - [ ] Release `v0.1.0` with a Homebrew tap.

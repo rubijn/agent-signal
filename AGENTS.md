@@ -28,7 +28,7 @@ wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery | 0001 | No (proposed, 0/9) |
+| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery, an event log | 0001 | No (proposed, 0/10) |
 
 ## Rules
 
