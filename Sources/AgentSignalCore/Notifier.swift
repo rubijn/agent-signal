@@ -5,14 +5,23 @@ struct Notifier {
     struct Failure: Error, CustomStringConvertible { let description: String }
 
     let environment: [String: String]
+    let executable: String
     var timeout: TimeInterval = 3
 
-    static func command(for event: Event, terminalNotifier: String?) -> (path: String, arguments: [String]) {
+    static func command(
+        for event: Event, terminalNotifier: String?, click: String?
+    ) -> (path: String, arguments: [String]) {
         let sound = event.kind == .question ? "Ping" : "Glass"
         if let terminalNotifier {
-            return (terminalNotifier, ["-title", event.title, "-message", event.body, "-sound", sound])
+            // One notification per agent: a new one replaces the previous one.
+            let group = "agent-signal \(event.source ?? event.title)"
+            return (
+                terminalNotifier,
+                ["-title", event.title, "-message", event.body, "-sound", sound, "-group", group]
+                    + (click.map { ["-execute", $0] } ?? [])
+            )
         }
-        // The texts are arguments of the script, never part of its source.
+        // No click action here: macOS opens Script Editor. The texts are arguments of the script, never part of its source.
         return ("/usr/bin/osascript", [
             "-e", "on run argv",
             "-e", "display notification (item 1 of argv) with title (item 2 of argv) sound name (item 3 of argv)",
@@ -23,7 +32,8 @@ struct Notifier {
 
     func deliver(_ event: Event) throws {
         let command = Self.command(
-            for: event, terminalNotifier: findExecutable("terminal-notifier", environment: environment))
+            for: event, terminalNotifier: findExecutable("terminal-notifier", environment: environment),
+            click: Focus.clickCommand(for: event, executable: executable, environment: environment))
         _ = try runProcess(command.path, command.arguments, timeout: timeout)
     }
 }

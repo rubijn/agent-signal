@@ -28,7 +28,7 @@ To try the tool without touching real files, set `HOME` and `XDG_STATE_HOME` to 
 | Path | Role |
 | --- | --- |
 | `README.md` | What the tool does, for a person who finds the repository. |
-| `Sources/AgentSignalCore/` | All the code: `CLI` (commands), `Event`, `Store` (log, merging, failures), `Watcher`, `Notifier`, `Presence` (quiet mode), `ClaudeCode` (hooks and settings), `JSONTree` (order-preserving JSON). |
+| `Sources/AgentSignalCore/` | All the code: `CLI` (commands), `Event`, `Store` (log, merging, failures), `Watcher`, `Notifier`, `Presence` (quiet mode), `Focus` (click on a notification), `ClaudeCode` (hooks and settings), `JSONTree` (order-preserving JSON). |
 | `Sources/agent-signal/` | The entry point of the executable. |
 | `Tests/` | Unit tests. |
 | `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |

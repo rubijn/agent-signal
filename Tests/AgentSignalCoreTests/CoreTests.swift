@@ -84,11 +84,13 @@ private func claudeEvent(_ json: String, _ environment: [String: String] = [:]) 
 
 @Test func notificationTextIsPassedAsArguments() {
     let event = Event(agent: "claude-code", kind: .question, project: "/tmp/fictional", message: "\" & quit")
-    let script = Notifier.command(for: event, terminalNotifier: nil)
+    let script = Notifier.command(for: event, terminalNotifier: nil, click: nil)
     #expect(script.path == "/usr/bin/osascript")
     #expect(Array(script.arguments.suffix(4))
         == ["--", "Waiting for you: \" & quit", "Claude Code · fictional", "Ping"])
-    #expect(Notifier.command(for: event, terminalNotifier: "/x/terminal-notifier").path == "/x/terminal-notifier")
+    let notifier = Notifier.command(for: event, terminalNotifier: "/x/terminal-notifier", click: "go")
+    #expect(notifier.path == "/x/terminal-notifier")
+    #expect(notifier.arguments.suffix(2) == ["-execute", "go"])
 }
 
 // MARK: Claude Code

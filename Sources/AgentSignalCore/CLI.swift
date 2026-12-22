@@ -9,6 +9,8 @@ public enum CLI {
           agent-signal install [--agent claude-code]      shows the diff, then asks
           agent-signal uninstall [--agent claude-code]    shows the diff, then asks
           agent-signal hook claude-code                   called by the hooks, input on stdin
+          agent-signal focus --app <bundle id> [--source <terminal id>]
+                                                          called by a click on a notification
 
         """
 
@@ -25,6 +27,7 @@ public enum CLI {
             case "install": return try configure(rest, environment, install: true)
             case "uninstall": return try configure(rest, environment, install: false)
             case "hook": hook(rest, environment)
+            case "focus": try focus(rest, environment)
             case "help", "--help", "-h": print(usage, terminator: "")
             default: throw UsageError(message: "unknown command")
             }
@@ -76,8 +79,22 @@ public enum CLI {
         do { isNew = try store.record(event) } catch { store.logFailure("event log: \(error)") }
         guard isNew, !Presence(environment: environment).isWatching(event, environment: environment)
         else { return }
-        do { try Notifier(environment: environment).deliver(event) } catch {
+        do {
+            try Notifier(environment: environment, executable: executablePath(environment)).deliver(event)
+        } catch {
             store.logFailure("notification: \(error)")
+        }
+    }
+
+    private static func focus(_ arguments: [String], _ environment: [String: String]) throws {
+        let options = try parse(arguments, values: ["app", "source"])
+        guard let application = options["app"] else { throw UsageError(message: "--app is required") }
+        do {
+            try Focus.run(application: application, source: options["source"], environment: environment)
+        } catch {
+            // A click has no terminal to print to.
+            Store(environment: environment).logFailure("focus: \(error)")
+            throw error
         }
     }
 

@@ -11,8 +11,7 @@ struct Presence {
 
     init(environment: [String: String]) {
         output = { command, arguments in
-            let override = command == "herdr" ? environment["HERDR_BIN_PATH"] : nil
-            guard let path = override ?? findExecutable(command, environment: environment) else { return nil }
+            guard let path = findCommand(command, environment: environment) else { return nil }
             return try? runProcess(path, arguments, timeout: 1)
         }
     }

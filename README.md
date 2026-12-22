@@ -24,9 +24,11 @@ cp "$(swift build -c release --show-bin-path)/agent-signal" ~/.local/bin/
 ~/.local/bin/agent-signal install                             # shows the diff, then asks
 ```
 
-`agent-signal uninstall` removes the hooks, and only them. With `terminal-notifier` installed,
-notifications go through it; otherwise through `osascript`, and macOS lists them under Script
-Editor.
+`agent-signal uninstall` removes the hooks, and only them.
+
+Install `terminal-notifier` 3 or later too (`brew install terminal-notifier`): a click on a
+notification then brings back the terminal and, inside herdr or tmux, the pane of the agent.
+Without it, notifications go through `osascript`, and a click opens Script Editor.
 
 ## Use
 

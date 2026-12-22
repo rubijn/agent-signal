@@ -38,7 +38,8 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
    OSC 9 / OSC 777 notification and `done` when the process exits; an idle timeout is opt-in.
 4. **Delivery on macOS.** v1 uses `terminal-notifier` when installed, else `osascript`. The
    notification names the agent and the project, with one sound for a question and another
-   for done. Identical signals within a short window are merged. v2 is a menu bar app that
+   for done. Identical signals within a short window are merged. Through `terminal-notifier`, a
+   click brings the terminal application back, and the herdr or tmux pane; `osascript` cannot. v2 is a menu bar app that
    lists the agents waiting and brings the right terminal window, tab or multiplexer pane back
    on click; `emit` then talks to it, with the v1 path as a fallback.
 5. **Quiet when you are there.** No notification when the terminal that sent the signal is the
