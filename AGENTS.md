@@ -21,6 +21,9 @@ With the Command Line Tools only, `swift test` does not find the macros of Swift
 `-Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing`.
 If system modules fail to build, unset `CPATH`.
 
+Run the tests before every pull request: the CI runs only on demand (`gh workflow run ci.yml
+--ref <branch>`), for example before a release.
+
 To try the tool without touching real files, set `HOME` and `XDG_STATE_HOME` to a temporary folder.
 
 ## Where things are
