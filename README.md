@@ -8,10 +8,42 @@ terminals you are not looking at. Each of them knows when it waits for you, but 
 its own way. `agent-signal` turns all of those signals into the same notification, so that you
 come back when you are needed, and only then.
 
-> Status: design. Nothing is built yet; the design is in
-> [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
+> Status: first version, for Claude Code only. The other agents, `wrap` and the menu bar app are
+> planned in [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
 
-## How it works (planned)
+## Install
+
+There is no release yet: build it with Swift 6 (macOS 13 or later), and put it in a folder that
+stays, because the hooks keep its path.
+
+```bash
+swift build -c release
+mkdir -p ~/.local/bin
+cp "$(swift build -c release --show-bin-path)/agent-signal" ~/.local/bin/
+~/.local/bin/agent-signal emit --agent demo --kind question   # shows a notification
+~/.local/bin/agent-signal install                             # shows the diff, then asks
+```
+
+`agent-signal uninstall` removes the hooks, and only them. With `terminal-notifier` installed,
+notifications go through it; otherwise through `osascript`, and macOS lists them under Script
+Editor.
+
+## Use
+
+Claude Code sends a signal when it has waited about six seconds for an answer or an approval,
+and when it finishes its turn. A turn that ends while a subagent still works is not a finish.
+
+```bash
+agent-signal watch                       # new signals, as they arrive
+agent-signal watch --since 2h --json     # the last two hours too, one JSON object per line
+```
+
+The log is `~/.local/state/agent-signal/events.jsonl` (or under `$XDG_STATE_HOME`). Delivery
+failures are in `errors.log`, next to it.
+
+## How it works
+
+The Claude Code adapter, `emit`, `install` and `watch` exist; the rest is planned.
 
 ```text
 Claude Code hooks ─┐
