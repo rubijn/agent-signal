@@ -1,7 +1,7 @@
 # ADR 0001 — What agent-signal is
 
-- **Status:** Proposed
-- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Date:** 2026-12-21, accepted 2026-12-22
 - **Depends on:** —
 
 ## Context
@@ -13,7 +13,7 @@ done", but each in its own way:
 
 | Agent | Waiting for the user | Turn finished | Mechanism |
 | --- | --- | --- | --- |
-| Claude Code | `Notification` hook (permission, question, idle prompt) | `Stop` hook | `settings.json` hooks, JSON on stdin |
+| Claude Code | `Notification` hook (permission or question, after about 6 s without an answer) | `Stop` hook | `settings.json` hooks, JSON on stdin |
 | Codex CLI | approval requests (terminal notifications) | `notify` program, called with a JSON `agent-turn-complete` | `config.toml` |
 | Gemini CLI | hooks, to check against the installed version | hooks, to check against the installed version | `settings.json` |
 | OpenCode | plugin event on permission requests | plugin event when the session goes idle | JS plugin |
@@ -30,7 +30,9 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
 2. **Adapters per agent**, each a few lines that call `emit`: Claude Code hooks, Codex
    `notify`, Gemini CLI hooks, an OpenCode plugin. `agent-signal install [--agent A]` writes
    them only after showing the diff of each file and getting a yes; `uninstall` removes exactly
-   what `install` wrote, between markers.
+   what `install` wrote: between markers where the format has comments, and by the command of
+   the hook in JSON, which has none. The hooks of Claude Code call `agent-signal hook
+   claude-code`, which reads their JSON input and does the same as `emit`.
 3. **A wrapper for the rest.** `agent-signal wrap -- <command>` runs the agent in a
    pseudo-terminal, passes everything through, and emits `question` on a terminal bell or an
    OSC 9 / OSC 777 notification and `done` when the process exits; an idle timeout is opt-in.
@@ -49,8 +51,10 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
    status bar or another agent session can show them. The log is rotated by size and holds no
    command output.
 7. **Standard tooling.** A single small executable with no runtime to install beyond what macOS
-   ships, distributed through GitHub releases and a Homebrew tap. The language is chosen in the
-   first task, with that constraint.
+   ships, distributed through GitHub releases and a Homebrew tap. The language is Swift: its
+   runtime is part of macOS, and the menu bar app (v2) needs it anyway.
+8. **A reduced first version.** Notification, Claude Code and the event log come first, to be
+   used for real; the other agents, the wrapper and the quiet mode follow.
 
 ## Rejected options
 
@@ -72,13 +76,14 @@ versions before their adapters are written.
 
 ## Tasks
 
-- [ ] Choose the implementation language (single executable, nothing to install on macOS).
-- [ ] `agent-signal emit` with `terminal-notifier` and `osascript` delivery, merging and logging.
-- [ ] Claude Code adapter (`Notification`, `Stop`) and `install` / `uninstall` with diff and markers.
-- [ ] Codex adapter (`notify`).
+- [x] Choose the implementation language (single executable, nothing to install on macOS): Swift.
+- [x] `agent-signal emit` with `terminal-notifier` and `osascript` delivery, merging and logging.
+- [x] Claude Code adapter (`Notification`, `Stop`) and `install` / `uninstall` with diff.
+- [ ] Codex adapter (`notify`), without replacing a `notify` program already set; find how to get
+  its approval requests.
 - [ ] OpenCode adapter (plugin), event names checked against the current version.
 - [ ] Gemini CLI adapter, hook names checked against the current version.
 - [ ] `agent-signal wrap -- <command>` (bell, OSC 9 / OSC 777, exit).
 - [ ] Quiet when the sending terminal is frontmost.
-- [ ] Event log `events.jsonl` and `agent-signal watch`.
+- [x] Event log `events.jsonl` and `agent-signal watch`.
 - [ ] Release `v0.1.0` with a Homebrew tap.
