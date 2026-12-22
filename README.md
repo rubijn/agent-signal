@@ -8,8 +8,10 @@ terminals you are not looking at. Each of them knows when it waits for you, but 
 its own way. `agent-signal` turns all of those signals into the same notification, so that you
 come back when you are needed, and only then.
 
-> Status: first version, for Claude Code only. The other agents, `wrap` and the menu bar app are
-> planned in [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
+> Status: **paused** (2026-12-22). First version, for Claude Code only. Detection and the event log
+> work; a click on a notification does not reliably bring the agent back, which needs our own
+> app. That app, the other agents and `wrap` are planned in
+> [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
 
 ## Install
 
@@ -24,14 +26,29 @@ cp "$(swift build -c release --show-bin-path)/agent-signal" ~/.local/bin/
 ~/.local/bin/agent-signal install                             # shows the diff, then asks
 ```
 
-`agent-signal uninstall` removes the hooks, and only them. With `terminal-notifier` installed,
-notifications go through it; otherwise through `osascript`, and macOS lists them under Script
+`agent-signal uninstall` removes the hooks, and only them.
+
+Install `terminal-notifier` 3 or later too (`brew install terminal-notifier`): a click on a
+notification then brings back the terminal and, inside herdr or tmux, the pane of the agent.
+Without it, or when it fails, notifications go through `osascript`, and a click opens Script
 Editor.
+
+macOS must ask once for the permission of `terminal-notifier`, which it may refuse to do from a
+terminal. Start it as an application, then answer the question:
+
+```bash
+open -n "$(brew --prefix terminal-notifier)/terminal-notifier.app" --args -title agent-signal -message Hello
+terminal-notifier -diagnose     # authorization must be granted
+```
 
 ## Use
 
 Claude Code sends a signal when it has waited about six seconds for an answer or an approval,
 and when it finishes its turn. A turn that ends while a subagent still works is not a finish.
+
+Nothing is shown when you are already looking: the terminal is the frontmost application and,
+inside herdr or tmux, the pane of the agent is the active one. Tabs of other terminals are not
+told apart yet. The signal is in the log either way.
 
 ```bash
 agent-signal watch                       # new signals, as they arrive

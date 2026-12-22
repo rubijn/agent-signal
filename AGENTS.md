@@ -8,6 +8,7 @@ changing anything. `CLAUDE.md` imports it and adds only Claude Code specifics.
 `agent-signal` shows one macOS notification when any coding agent (Claude Code, Codex, Gemini
 CLI, OpenCode, or any CLI through a wrapper) asks a question or finishes its turn. It is a public
 repository. The first version covers Claude Code only; the rest of ADR 0001 is not built yet.
+**Paused on 2026-12-22**: read "State at the pause" in ADR 0001 before going on.
 
 ## Commands
 
@@ -21,6 +22,9 @@ With the Command Line Tools only, `swift test` does not find the macros of Swift
 `-Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing`.
 If system modules fail to build, unset `CPATH`.
 
+Run the tests before every pull request: the CI runs only on demand (`gh workflow run ci.yml
+--ref <branch>`), for example before a release.
+
 To try the tool without touching real files, set `HOME` and `XDG_STATE_HOME` to a temporary folder.
 
 ## Where things are
@@ -28,7 +32,7 @@ To try the tool without touching real files, set `HOME` and `XDG_STATE_HOME` to 
 | Path | Role |
 | --- | --- |
 | `README.md` | What the tool does, for a person who finds the repository. |
-| `Sources/AgentSignalCore/` | All the code: `CLI` (commands), `Event`, `Store` (log, merging, failures), `Watcher`, `Notifier`, `ClaudeCode` (hooks and settings), `JSONTree` (order-preserving JSON). |
+| `Sources/AgentSignalCore/` | All the code: `CLI` (commands), `Event`, `Store` (log, merging, failures), `Watcher`, `Notifier`, `Presence` (quiet mode), `Focus` (click on a notification), `ClaudeCode` (hooks and settings), `JSONTree` (order-preserving JSON). |
 | `Sources/agent-signal/` | The entry point of the executable. |
 | `Tests/` | Unit tests. |
 | `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
@@ -41,7 +45,7 @@ wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery, an event log | 0001 | In part (accepted, 4/10): `emit`, Claude Code, `install`, event log, `watch` |
+| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery, an event log | 0001 | In part (accepted, 5/11, paused): `emit`, quiet mode, Claude Code, `install`, event log, `watch` |
 
 ## Rules
 

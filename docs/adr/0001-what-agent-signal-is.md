@@ -36,13 +36,16 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
 3. **A wrapper for the rest.** `agent-signal wrap -- <command>` runs the agent in a
    pseudo-terminal, passes everything through, and emits `question` on a terminal bell or an
    OSC 9 / OSC 777 notification and `done` when the process exits; an idle timeout is opt-in.
-4. **Delivery on macOS.** v1 uses `terminal-notifier` when installed, else `osascript`. The
+4. **Delivery on macOS.** v1 uses `terminal-notifier` when installed and working, else `osascript`. The
    notification names the agent and the project, with one sound for a question and another
-   for done. Identical signals within a short window are merged. v2 is a menu bar app that
+   for done. Identical signals within a short window are merged. Through `terminal-notifier`, a
+   click brings the terminal application back, and the herdr or tmux pane; `osascript` cannot. v2 is a menu bar app that
    lists the agents waiting and brings the right terminal window, tab or multiplexer pane back
    on click; `emit` then talks to it, with the v1 path as a fallback.
 5. **Quiet when you are there.** No notification when the terminal that sent the signal is the
-   frontmost window (v1: frontmost application; v2: the exact tab or pane).
+   frontmost window. Inside a multiplexer that can say which pane is active (herdr, tmux), the
+   pane must be the active one too; elsewhere the frontmost application is enough (v2: the
+   exact tab). In doubt, the notification is shown.
 6. **An event log anyone can follow.** Every signal `emit` receives is also appended, one JSON
    object per line, to `events.jsonl` in the user's state directory (`$XDG_STATE_HOME` or
    `~/.local/state`, under `agent-signal/`): time, agent, kind, project, message, source. The
@@ -74,16 +77,29 @@ signing and notarisation to install without a Gatekeeper warning; until then the
 supported one. The Gemini CLI and OpenCode event names must be checked against their current
 versions before their adapters are written.
 
+## State at the pause (2026-12-22)
+
+- Signals of Claude Code, the event log, `watch`, `install` / `uninstall` and the quiet mode
+  worked in real sessions.
+- **The click is the open problem.** Through `osascript` it opens Script Editor.
+  `terminal-notifier` 3.1.0 from Homebrew was refused by macOS when started from a terminal; the
+  question came up only when it was started as an application, and ended as denied. A click was
+  never seen working. `agent-signal focus` is written, but tested only up to the shell command.
+- **To resume:** start with a minimal app of our own (`UserNotifications`, ad hoc signature) and
+  check two things before anything else: that macOS asks for the permission, and that a click
+  runs `agent-signal focus`. The menu bar list comes after.
+
 ## Tasks
 
 - [x] Choose the implementation language (single executable, nothing to install on macOS): Swift.
 - [x] `agent-signal emit` with `terminal-notifier` and `osascript` delivery, merging and logging.
 - [x] Claude Code adapter (`Notification`, `Stop`) and `install` / `uninstall` with diff.
+- [ ] A minimal app of our own for the notification and its click (first task when resuming).
 - [ ] Codex adapter (`notify`), without replacing a `notify` program already set; find how to get
   its approval requests.
 - [ ] OpenCode adapter (plugin), event names checked against the current version.
 - [ ] Gemini CLI adapter, hook names checked against the current version.
 - [ ] `agent-signal wrap -- <command>` (bell, OSC 9 / OSC 777, exit).
-- [ ] Quiet when the sending terminal is frontmost.
+- [x] Quiet when the sending terminal is frontmost, and its herdr or tmux pane active.
 - [x] Event log `events.jsonl` and `agent-signal watch`.
 - [ ] Release `v0.1.0` with a Homebrew tap.

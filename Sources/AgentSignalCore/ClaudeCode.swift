@@ -62,7 +62,7 @@ enum ClaudeCode {
     }
 
     static func command(executable: String) -> String {
-        "'" + executable.replacingOccurrences(of: "'", with: "'\\''") + "' hook claude-code"
+        shellQuote(executable) + " hook claude-code"
     }
 
     /// JSON has no comments to put markers in: our hooks are recognised by their command.
