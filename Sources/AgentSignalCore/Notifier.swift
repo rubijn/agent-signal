@@ -24,23 +24,30 @@ struct Notifier {
     func deliver(_ event: Event) throws {
         let command = Self.command(
             for: event, terminalNotifier: findExecutable("terminal-notifier", environment: environment))
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: command.path)
-        process.arguments = command.arguments
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        let finished = DispatchSemaphore(value: 0)
-        process.terminationHandler = { _ in finished.signal() }
-        try process.run()
-        guard finished.wait(timeout: .now() + timeout) == .success else {
-            process.terminate()
-            throw Failure(description: "\(command.path) did not finish in \(Int(timeout)) s")
-        }
-        guard process.terminationStatus == 0 else {
-            throw Failure(description: "\(command.path) exited with \(process.terminationStatus)")
-        }
+        _ = try runProcess(command.path, command.arguments, timeout: timeout)
     }
+}
+
+/// Runs a program that answers in a few lines, and returns its standard output.
+func runProcess(_ path: String, _ arguments: [String], timeout: TimeInterval) throws -> String {
+    let process = Process()
+    let output = Pipe()
+    process.executableURL = URL(fileURLWithPath: path)
+    process.arguments = arguments
+    process.standardInput = FileHandle.nullDevice
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+    let finished = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in finished.signal() }
+    try process.run()
+    guard finished.wait(timeout: .now() + timeout) == .success else {
+        process.terminate()
+        throw Notifier.Failure(description: "\(path) did not finish in \(Int(timeout)) s")
+    }
+    guard process.terminationStatus == 0 else {
+        throw Notifier.Failure(description: "\(path) exited with \(process.terminationStatus)")
+    }
+    return String(decoding: output.fileHandleForReading.availableData, as: UTF8.self)
 }
 
 func findExecutable(_ name: String, environment: [String: String]) -> String? {

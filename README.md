@@ -33,6 +33,10 @@ Editor.
 Claude Code sends a signal when it has waited about six seconds for an answer or an approval,
 and when it finishes its turn. A turn that ends while a subagent still works is not a finish.
 
+Nothing is shown when you are already looking: the terminal is the frontmost application and,
+inside herdr or tmux, the pane of the agent is the active one. Tabs of other terminals are not
+told apart yet. The signal is in the log either way.
+
 ```bash
 agent-signal watch                       # new signals, as they arrive
 agent-signal watch --since 2h --json     # the last two hours too, one JSON object per line

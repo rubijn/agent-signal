@@ -42,7 +42,9 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
    lists the agents waiting and brings the right terminal window, tab or multiplexer pane back
    on click; `emit` then talks to it, with the v1 path as a fallback.
 5. **Quiet when you are there.** No notification when the terminal that sent the signal is the
-   frontmost window (v1: frontmost application; v2: the exact tab or pane).
+   frontmost window. Inside a multiplexer that can say which pane is active (herdr, tmux), the
+   pane must be the active one too; elsewhere the frontmost application is enough (v2: the
+   exact tab). In doubt, the notification is shown.
 6. **An event log anyone can follow.** Every signal `emit` receives is also appended, one JSON
    object per line, to `events.jsonl` in the user's state directory (`$XDG_STATE_HOME` or
    `~/.local/state`, under `agent-signal/`): time, agent, kind, project, message, source. The
@@ -84,6 +86,6 @@ versions before their adapters are written.
 - [ ] OpenCode adapter (plugin), event names checked against the current version.
 - [ ] Gemini CLI adapter, hook names checked against the current version.
 - [ ] `agent-signal wrap -- <command>` (bell, OSC 9 / OSC 777, exit).
-- [ ] Quiet when the sending terminal is frontmost.
+- [x] Quiet when the sending terminal is frontmost, and its herdr or tmux pane active.
 - [x] Event log `events.jsonl` and `agent-signal watch`.
 - [ ] Release `v0.1.0` with a Homebrew tap.

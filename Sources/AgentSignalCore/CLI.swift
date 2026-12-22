@@ -74,7 +74,8 @@ public enum CLI {
         let store = Store(environment: environment)
         var isNew = true
         do { isNew = try store.record(event) } catch { store.logFailure("event log: \(error)") }
-        guard isNew else { return }
+        guard isNew, !Presence(environment: environment).isWatching(event, environment: environment)
+        else { return }
         do { try Notifier(environment: environment).deliver(event) } catch {
             store.logFailure("notification: \(error)")
         }
