@@ -8,6 +8,7 @@ changing anything. `CLAUDE.md` imports it and adds only Claude Code specifics.
 `agent-signal` shows one macOS notification when any coding agent (Claude Code, Codex, Gemini
 CLI, OpenCode, or any CLI through a wrapper) asks a question or finishes its turn. It is a public
 repository. The first version covers Claude Code only; the rest of ADR 0001 is not built yet.
+**Paused on 2026-12-22**: read "State at the pause" in ADR 0001 before going on.
 
 ## Commands
 
@@ -44,7 +45,7 @@ wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery, an event log | 0001 | In part (accepted, 5/10): `emit`, quiet mode, Claude Code, `install`, event log, `watch` |
+| What agent-signal is: one command, adapters per agent, a wrapper, macOS delivery, an event log | 0001 | In part (accepted, 5/11, paused): `emit`, quiet mode, Claude Code, `install`, event log, `watch` |
 
 ## Rules
 

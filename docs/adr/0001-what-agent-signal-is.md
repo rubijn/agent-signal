@@ -77,11 +77,24 @@ signing and notarisation to install without a Gatekeeper warning; until then the
 supported one. The Gemini CLI and OpenCode event names must be checked against their current
 versions before their adapters are written.
 
+## State at the pause (2026-12-22)
+
+- Signals of Claude Code, the event log, `watch`, `install` / `uninstall` and the quiet mode
+  worked in real sessions.
+- **The click is the open problem.** Through `osascript` it opens Script Editor.
+  `terminal-notifier` 3.1.0 from Homebrew was refused by macOS when started from a terminal; the
+  question came up only when it was started as an application, and ended as denied. A click was
+  never seen working. `agent-signal focus` is written, but tested only up to the shell command.
+- **To resume:** start with a minimal app of our own (`UserNotifications`, ad hoc signature) and
+  check two things before anything else: that macOS asks for the permission, and that a click
+  runs `agent-signal focus`. The menu bar list comes after.
+
 ## Tasks
 
 - [x] Choose the implementation language (single executable, nothing to install on macOS): Swift.
 - [x] `agent-signal emit` with `terminal-notifier` and `osascript` delivery, merging and logging.
 - [x] Claude Code adapter (`Notification`, `Stop`) and `install` / `uninstall` with diff.
+- [ ] A minimal app of our own for the notification and its click (first task when resuming).
 - [ ] Codex adapter (`notify`), without replacing a `notify` program already set; find how to get
   its approval requests.
 - [ ] OpenCode adapter (plugin), event names checked against the current version.

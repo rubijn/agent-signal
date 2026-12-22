@@ -8,8 +8,10 @@ terminals you are not looking at. Each of them knows when it waits for you, but 
 its own way. `agent-signal` turns all of those signals into the same notification, so that you
 come back when you are needed, and only then.
 
-> Status: first version, for Claude Code only. The other agents, `wrap` and the menu bar app are
-> planned in [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
+> Status: **paused** (2026-12-22). First version, for Claude Code only. Detection and the event log
+> work; a click on a notification does not reliably bring the agent back, which needs our own
+> app. That app, the other agents and `wrap` are planned in
+> [`docs/adr/0001-what-agent-signal-is.md`](docs/adr/0001-what-agent-signal-is.md).
 
 ## Install
 
