@@ -28,7 +28,16 @@ cp "$(swift build -c release --show-bin-path)/agent-signal" ~/.local/bin/
 
 Install `terminal-notifier` 3 or later too (`brew install terminal-notifier`): a click on a
 notification then brings back the terminal and, inside herdr or tmux, the pane of the agent.
-Without it, notifications go through `osascript`, and a click opens Script Editor.
+Without it, or when it fails, notifications go through `osascript`, and a click opens Script
+Editor.
+
+macOS must ask once for the permission of `terminal-notifier`, which it may refuse to do from a
+terminal. Start it as an application, then answer the question:
+
+```bash
+open -n "$(brew --prefix terminal-notifier)/terminal-notifier.app" --args -title agent-signal -message Hello
+terminal-notifier -diagnose     # authorization must be granted
+```
 
 ## Use
 

@@ -36,7 +36,7 @@ multiplexer). None found covers any CLI agent through a wrapper and any terminal
 3. **A wrapper for the rest.** `agent-signal wrap -- <command>` runs the agent in a
    pseudo-terminal, passes everything through, and emits `question` on a terminal bell or an
    OSC 9 / OSC 777 notification and `done` when the process exits; an idle timeout is opt-in.
-4. **Delivery on macOS.** v1 uses `terminal-notifier` when installed, else `osascript`. The
+4. **Delivery on macOS.** v1 uses `terminal-notifier` when installed and working, else `osascript`. The
    notification names the agent and the project, with one sound for a question and another
    for done. Identical signals within a short window are merged. Through `terminal-notifier`, a
    click brings the terminal application back, and the herdr or tmux pane; `osascript` cannot. v2 is a menu bar app that

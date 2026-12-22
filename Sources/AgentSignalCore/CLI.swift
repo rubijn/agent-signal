@@ -80,7 +80,10 @@ public enum CLI {
         guard isNew, !Presence(environment: environment).isWatching(event, environment: environment)
         else { return }
         do {
-            try Notifier(environment: environment, executable: executablePath(environment)).deliver(event)
+            let notifier = Notifier(environment: environment, executable: executablePath(environment))
+            if let failure = try notifier.deliver(event) {
+                store.logFailure("notification: \(failure); shown through osascript")
+            }
         } catch {
             store.logFailure("notification: \(error)")
         }

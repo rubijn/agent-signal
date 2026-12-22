@@ -1,6 +1,7 @@
 import Foundation
 
-/// Shows the notification: `terminal-notifier` when installed, else `osascript`.
+/// Shows the notification: through `terminal-notifier` when it is installed and works, else
+/// through `osascript`.
 struct Notifier {
     struct Failure: Error, CustomStringConvertible { let description: String }
 
@@ -30,10 +31,22 @@ struct Notifier {
         ])
     }
 
-    func deliver(_ event: Event) throws {
-        let command = Self.command(
-            for: event, terminalNotifier: findExecutable("terminal-notifier", environment: environment),
-            click: Focus.clickCommand(for: event, executable: executable, environment: environment))
+    /// Returns the failure of `terminal-notifier` (often a permission not given) when `osascript`
+    /// had to take over, and throws when both fail.
+    func deliver(_ event: Event) throws -> Error? {
+        var failure: Error?
+        if let path = findExecutable("terminal-notifier", environment: environment) {
+            let click = Focus.clickCommand(for: event, executable: executable, environment: environment)
+            do {
+                try send(Self.command(for: event, terminalNotifier: path, click: click))
+                return nil
+            } catch { failure = error }
+        }
+        try send(Self.command(for: event, terminalNotifier: nil, click: nil))
+        return failure
+    }
+
+    private func send(_ command: (path: String, arguments: [String])) throws {
         _ = try runProcess(command.path, command.arguments, timeout: timeout)
     }
 }
